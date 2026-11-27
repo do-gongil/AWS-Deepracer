@@ -1,8 +1,73 @@
 # AWS-Deepracer
 
-AWS DeepRacer 대회 출전 코드
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![AWS DeepRacer](https://img.shields.io/badge/AWS-DeepRacer-FF9900?style=flat-square)
+![Result](https://img.shields.io/badge/2025%20Championship-%EC%98%88%EC%84%A0%2025%EC%9C%84%20%C2%B7%20%EB%B3%B8%EC%84%A0%2011%EC%9C%84-FFB000?style=flat-square)
 
-2025 춘천 AWS DeepRacer Championship - Team T.V. - **예선 25위, 본선 11위.**
+AWS DeepRacer 대회 출전 코드입니다.
+트랙별 최적 레이싱 라인(좌표·목표 속도·구간 시간)을 보상함수에 내장하고, 라인 이탈·속도 차·진행 방향·예상 랩타임으로 보상을 계산합니다.
+
+**결과:** 2025 춘천 AWS DeepRacer Championship - Team T.V. - **예선 25위, 본선 11위.**
+
+## Demo
+
+### 본선 — Smile Speedway
+
+https://github.com/user-attachments/assets/9c1f7fce-4877-4409-a1b3-1ebe5970a81f
+
+640×480 · 21초 · [원본 파일](media/dh-best.mp4)
+
+### 예선 — Spain track
+
+https://github.com/user-attachments/assets/fc6d0c31-de34-4c06-9008-8e11ec8a58fc
+
+640×480 · 27초 · [원본 파일](media/aws_%EC%98%88%EC%84%A0.mp4)
+
+### 레이싱 라인 · 목표 속도 (A to Z Speedway 분석)
+
+![레이싱 라인](analysis/raceline.png)
+![구간별 목표 속도](analysis/speed.png)
+
+## How it works
+
+`qualifier_spain/` · `final_smile_speedway/reward_function.py` 의 `Reward.reward_function` 흐름입니다. 두 파일 구조는 같고 `racing_track` 배열과 시간 상수만 다릅니다.
+
+```mermaid
+flowchart LR
+    TRACK["racing_track<br/>[x, y, speed, time] 84점 / 257점"]
+    P["DeepRacer params<br/>x, y, heading, speed<br/>steps, progress, track_width"] --> NEAR["closest_2_racing_points_index<br/>가장 가까운 레이싱 라인 2점"]
+    TRACK --> NEAR
+    NEAR --> DIST["dist_to_racing_line<br/>거리 보상"]
+    NEAR --> SPD["최적 속도 대비 차이<br/>속도 보상"]
+    NEAR --> DIR["racing_direction_diff<br/>방향 차이 &gt; 30° → 1e-3"]
+    NEAR --> TIME["projected_time<br/>예상 랩타임 → 스텝 보상"]
+    DIST --> SUM["보상 합산"]
+    SPD --> SUM
+    TIME --> SUM
+    DIR --> SUM
+    P -->|"progress == 100"| FIN["완주 보상"]
+    FIN --> SUM
+    SUM -->|"all_wheels_on_track == False → 1e-3"| OUT["reward"]
+```
+
+## Folder structure
+
+```
+AWS-Deepracer/
+├── qualifier_spain/
+│   └── reward_function.py         예선 — Spain track 레이싱 라인 84점
+├── final_smile_speedway/
+│   ├── reward_function.py         본선 최종 — Smile Speedway 레이싱 라인 257점
+│   ├── rnd2_reward.py             본선 2라운드 — 장애물 회피 보상
+│   └── dh_reward.py               간이 베이스라인 보상
+├── tools/
+│   └── visualization.py           racing_track 배열 플로팅
+├── analysis/                      A to Z Speedway 분석 PNG 6장
+├── media/                         주행 영상 mp4 2개
+├── LICENSE
+└── .gitignore, .gitattributes
+```
 
 ## Reward functions
 
@@ -93,20 +158,6 @@ AWS DeepRacer 대회 출전 코드
 ## Tools
 
 `tools/visualization.py` — 보상함수에 내장된 `racing_track` 배열을 matplotlib 으로 플로팅. 레이싱 라인과 구간 속도를 눈으로 확인하는 용도입니다.
-
-## Driving footage
-
-### 본선 — Smile Speedway
-
-https://github.com/user-attachments/assets/9c1f7fce-4877-4409-a1b3-1ebe5970a81f
-
-640×480 · 21초 · [원본 파일](media/dh-best.mp4)
-
-### 예선 — Spain track
-
-https://github.com/user-attachments/assets/fc6d0c31-de34-4c06-9008-8e11ec8a58fc
-
-640×480 · 27초 · [원본 파일](media/aws_%EC%98%88%EC%84%A0.mp4)
 
 ## Not in this repository
 
