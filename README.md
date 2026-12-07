@@ -14,31 +14,26 @@ The optimal racing line for each track (coordinates, target speed, segment time)
 
 ## Demo
 
-### Final — Smile Speedway
+### Final — Smile Speedway (3 obstacles)
 
 https://github.com/user-attachments/assets/9c1f7fce-4877-4409-a1b3-1ebe5970a81f
 
 640×480 · 21 s · [original file](media/dh-best.mp4)
 
-### Qualifier — Spain track
+### Qualifier — Forever Raceway
 
 https://github.com/user-attachments/assets/fc6d0c31-de34-4c06-9008-8e11ec8a58fc
 
 640×480 · 27 s · [original file](media/aws_%EC%98%88%EC%84%A0.mp4)
 
-### Racing line — qualifier Spain track · final Smile Speedway
+### Tracks — qualifier Forever Raceway · final Smile Speedway
 
-![Qualifier Spain track racing line](analysis/raceline_spain.png)
-![Final Smile Speedway racing line](analysis/raceline_smile_speedway.png)
-
-### Racing line · target speed (A to Z Speedway analysis)
-
-![Racing line](analysis/raceline.png)
-![Target speed per segment](analysis/speed.png)
+![Qualifier Forever Raceway racing line](analysis/raceline_forever_raceway.png)
+![Final Smile Speedway with 3 obstacles](analysis/smile_speedway_obstacles.png)
 
 ## How it works
 
-The flow of `Reward.reward_function` in `qualifier_spain/` · `final_smile_speedway/reward_function.py`. The two files share the same structure; only the `racing_track` array and the time constants differ.
+The flow of `Reward.reward_function` in `qualifier_forever_raceway/` · `final_smile_speedway/reward_function.py`. The two files share the same structure; only the `racing_track` array and the time constants differ.
 
 ```mermaid
 flowchart LR
@@ -62,15 +57,15 @@ flowchart LR
 
 ```
 AWS-Deepracer/
-├── qualifier_spain/
-│   └── reward_function.py         Qualifier — Spain track racing line, 257 points
+├── qualifier_forever_raceway/
+│   └── reward_function.py         Qualifier — Forever Raceway racing line, 84 points
 ├── final_smile_speedway/
-│   ├── reward_function.py         Final (last version) — Smile Speedway racing line, 84 points
+│   ├── reward_function.py         Final (last version) — racing line, 257 points (Spain track coordinates)
 │   ├── rnd2_reward.py             Final round 2 — obstacle avoidance reward
 │   └── dh_reward.py               Simple baseline reward
 ├── tools/
 │   └── visualization.py           Plots the racing_track array
-├── analysis/                      2 per-track racing line PNGs · 6 PNGs of the A to Z Speedway analysis
+├── analysis/                      2 qualifier/final track figures
 ├── media/                         2 driving video mp4 files
 ├── LICENSE
 └── .gitignore, .gitattributes
@@ -78,23 +73,23 @@ AWS-Deepracer/
 
 ## Reward functions
 
-The qualifier and the final use **different tracks, so the reward functions differ.** They are not interchangeable. The final track had 3 obstacles on it (outer lane at 25% of the track, inner lane at 50%, outer lane at 75%).
+The qualifier and the final use **different tracks, so the reward functions differ.** They are not interchangeable. The qualifier (2025-09-06 to 09-12) ran on Forever Raceway; the final (2025-09-13 to 09-19) ran on Smile Speedway with 3 obstacles (outer lane at 25% of the track, inner lane at 50%, outer lane at 75%).
 
-### `qualifier_spain/reward_function.py` — Qualifier
-- 534 lines, qualifier period 2025-09-06 to 09-12
-- Embeds the **257-point** optimal racing line for the **Spain track**
+### `qualifier_forever_raceway/reward_function.py` — Qualifier
+- 359 lines, 2025-09-10
+- Embeds the **84-point** optimal racing line for **Forever Raceway**
 - `class Reward` structure. Each point is `[x, y, speed, timeFromPreviousPoint]`
 - Finds the 2 racing line points closest to the current position and computes the reward from deviation distance, speed difference, and heading
 
 ### `final_smile_speedway/reward_function.py` — Final (last version)
-- 359 lines, final period 2025-09-13 to 09-19
-- Embeds the **84-point** optimal racing line for **Smile Speedway** (the qualifier line is 3x finer)
+- 534 lines, 2025-09-17
+- Embeds a **257-point** optimal racing line (3x finer than the qualifier). Its coordinates match the **Spain track** (Circuit de Barcelona-Catalunya), which was not used in the competition, rather than Smile Speedway (apparently a track mix-up)
 - Same `class Reward` structure as the qualifier, but the line resolution and speed profile were recomputed
 
 ### `final_smile_speedway/rnd2_reward.py` — Final round 2 (obstacles)
 - 208 lines, 2025-09-15
 - Not racing line following, but an **obstacle avoidance** reward function based on `objects_location`
-- For the round with 3 static obstacles placed on the track
+- For Smile Speedway with 3 static obstacles placed on the track
 
 ### `final_smile_speedway/dh_reward.py` — Simple version
 - 48 lines, 2025-09-14
@@ -104,7 +99,7 @@ The qualifier and the final use **different tracks, so the reward functions diff
 
 Constants and weights hardcoded in the code. Copied as-is from each file.
 
-**Racing line following** — `qualifier_spain/reward_function.py`, `final_smile_speedway/reward_function.py` (same constants in both files; only the racing line array differs)
+**Racing line following** — `qualifier_forever_raceway/reward_function.py`, `final_smile_speedway/reward_function.py` (same constants in both files; only the racing line array differs)
 
 | Constant / condition | Value | Role |
 |---|---|---|
@@ -121,7 +116,7 @@ Constants and weights hardcoded in the code. Copied as-is from each file.
 | Low speed cutoff | `> 0.5` m/s | Reward `1e-3` if this much slower than the optimal speed |
 | Off track | `all_wheels_on_track == False` | Final reward `1e-3` |
 
-(Only the names differ: `FASTEST_*` in the qualifier file, `RAPID_*` in the final file.)
+(Only the names differ: `RAPID_*` in the qualifier file, `FASTEST_*` in the final file.)
 
 **`final_smile_speedway/rnd2_reward.py`** — weighted average of stepwise scores per item
 
@@ -151,18 +146,12 @@ Constants and weights hardcoded in the code. Copied as-is from each file.
 
 ## Analysis
 
-`analysis/` — A to Z Speedway track analysis (2025-08)
+`analysis/` — qualifier and final track figures
 
 | File | Description |
 |---|---|
-| `raceline_spain.png` | Qualifier Spain track racing line (colored by target speed). Track borders from `Spain_track.npy` in [deepracer-race-data](https://github.com/aws-deepracer-community/deepracer-race-data) |
-| `raceline_smile_speedway.png` | Final Smile Speedway racing line (colored by target speed) and the 3 obstacle positions. Track borders from `2022_summit_speedway_ccw.npy` in the same repository |
-| `a_to_z_track_waypoints.png` | Track waypoint distribution |
-| `a_to_z_record_line.png` | Recorded driving line |
-| `raceline.png` | Computed optimal racing line |
-| `speed.png` | Target speed per segment |
-| `s_v_action.png` | Action space (steering angle × speed) |
-| `s_v선도.png` | s-v diagram |
+| `raceline_forever_raceway.png` | Qualifier Forever Raceway racing line (colored by target speed). Track borders from `2024_reinvent_champ_ccw.npy` in [deepracer-race-data](https://github.com/aws-deepracer-community/deepracer-race-data) |
+| `smile_speedway_obstacles.png` | Final Smile Speedway and the 3 obstacle positions. Track borders from `reInvent2019_track.npy` in the same repository |
 
 ## Tools
 

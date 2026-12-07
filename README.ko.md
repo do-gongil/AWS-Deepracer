@@ -14,31 +14,26 @@ AWS DeepRacer 대회 출전 코드입니다.
 
 ## Demo
 
-### 본선 — Smile Speedway
+### 본선 — Smile Speedway (장애물 3개)
 
 https://github.com/user-attachments/assets/9c1f7fce-4877-4409-a1b3-1ebe5970a81f
 
 640×480 · 21초 · [원본 파일](media/dh-best.mp4)
 
-### 예선 — Spain track
+### 예선 — Forever Raceway
 
 https://github.com/user-attachments/assets/fc6d0c31-de34-4c06-9008-8e11ec8a58fc
 
 640×480 · 27초 · [원본 파일](media/aws_%EC%98%88%EC%84%A0.mp4)
 
-### 레이싱 라인 — 예선 Spain track · 본선 Smile Speedway
+### 트랙 — 예선 Forever Raceway · 본선 Smile Speedway
 
-![예선 Spain track 레이싱 라인](analysis/raceline_spain.png)
-![본선 Smile Speedway 레이싱 라인](analysis/raceline_smile_speedway.png)
-
-### 레이싱 라인 · 목표 속도 (A to Z Speedway 분석)
-
-![레이싱 라인](analysis/raceline.png)
-![구간별 목표 속도](analysis/speed.png)
+![예선 Forever Raceway 레이싱 라인](analysis/raceline_forever_raceway.png)
+![본선 Smile Speedway 와 장애물 3개](analysis/smile_speedway_obstacles.png)
 
 ## How it works
 
-`qualifier_spain/` · `final_smile_speedway/reward_function.py` 의 `Reward.reward_function` 흐름입니다. 두 파일 구조는 같고 `racing_track` 배열과 시간 상수만 다릅니다.
+`qualifier_forever_raceway/` · `final_smile_speedway/reward_function.py` 의 `Reward.reward_function` 흐름입니다. 두 파일 구조는 같고 `racing_track` 배열과 시간 상수만 다릅니다.
 
 ```mermaid
 flowchart LR
@@ -62,15 +57,15 @@ flowchart LR
 
 ```
 AWS-Deepracer/
-├── qualifier_spain/
-│   └── reward_function.py         예선 — Spain track 레이싱 라인 257점
+├── qualifier_forever_raceway/
+│   └── reward_function.py         예선 — Forever Raceway 레이싱 라인 84점
 ├── final_smile_speedway/
-│   ├── reward_function.py         본선 최종 — Smile Speedway 레이싱 라인 84점
+│   ├── reward_function.py         본선 최종 — 레이싱 라인 257점 (좌표는 Spain track)
 │   ├── rnd2_reward.py             본선 2라운드 — 장애물 회피 보상
 │   └── dh_reward.py               간이 베이스라인 보상
 ├── tools/
 │   └── visualization.py           racing_track 배열 플로팅
-├── analysis/                      트랙별 레이싱 라인 PNG 2장 · A to Z Speedway 분석 PNG 6장
+├── analysis/                      예선·본선 트랙 그림 2장
 ├── media/                         주행 영상 mp4 2개
 ├── LICENSE
 └── .gitignore, .gitattributes
@@ -78,23 +73,23 @@ AWS-Deepracer/
 
 ## Reward functions
 
-예선과 본선은 **트랙이 달라 보상함수 다릅니다.** 서로 호환되지 않습니다. 본선 트랙에는 장애물 3개(트랙 25% 바깥 레인, 50% 안쪽 레인, 75% 바깥 레인)가 놓였습니다.
+예선과 본선은 **트랙이 달라 보상함수 다릅니다.** 서로 호환되지 않습니다. 예선(2025-09-06 ~ 09-12)은 Forever Raceway, 본선(2025-09-13 ~ 09-19)은 장애물 3개(트랙 25% 바깥 레인, 50% 안쪽 레인, 75% 바깥 레인)가 놓인 Smile Speedway 였습니다.
 
-### `qualifier_spain/reward_function.py` — 예선
-- 534줄, 예선 기간 2025-09-06 ~ 09-12
-- **Spain track** 최적 레이싱 라인 **257점** 내장
+### `qualifier_forever_raceway/reward_function.py` — 예선
+- 359줄, 2025-09-10
+- **Forever Raceway** 최적 레이싱 라인 **84점** 내장
 - `class Reward` 구조. 각 점은 `[x, y, speed, timeFromPreviousPoint]`
 - 현재 위치에서 가장 가까운 레이싱 라인 2점을 찾아 이탈 거리·속도 차·진행 방향으로 보상 산출
 
 ### `final_smile_speedway/reward_function.py` — 본선 최종
-- 359줄, 본선 기간 2025-09-13 ~ 09-19
-- **Smile Speedway** 최적 레이싱 라인 **84점** 내장 (예선 라인이 3배 정밀)
+- 534줄, 2025-09-17
+- 최적 레이싱 라인 **257점** 내장 (예선 대비 3배 정밀). 좌표는 Smile Speedway 가 아니라 대회에서 쓰지 않은 **Spain track**(Circuit de Barcelona-Catalunya) 과 일치 (트랙 혼동으로 보임)
 - 예선과 같은 `class Reward` 구조이나 라인 해상도와 속도 프로파일이 재산출됨
 
 ### `final_smile_speedway/rnd2_reward.py` — 본선 2라운드 (장애물)
 - 208줄, 2025-09-15
 - 레이싱 라인 추종이 아니라 `objects_location` 기반 **장애물 회피** 보상함수
-- 정적 장애물 3개가 배치된 라운드용
+- 정적 장애물 3개가 배치된 Smile Speedway 용
 
 ### `final_smile_speedway/dh_reward.py` — 간이 버전
 - 48줄, 2025-09-14
@@ -104,7 +99,7 @@ AWS-Deepracer/
 
 코드에 하드코딩된 상수·가중치입니다. 각 파일에서 그대로 옮겼습니다.
 
-**레이싱 라인 추종** — `qualifier_spain/reward_function.py`, `final_smile_speedway/reward_function.py` (두 파일 상수 동일, 레이싱 라인 배열만 다름)
+**레이싱 라인 추종** — `qualifier_forever_raceway/reward_function.py`, `final_smile_speedway/reward_function.py` (두 파일 상수 동일, 레이싱 라인 배열만 다름)
 
 | 상수 / 조건 | 값 | 역할 |
 |---|---|---|
@@ -121,7 +116,7 @@ AWS-Deepracer/
 | 저속 컷오프 | `> 0.5` m/s | 최적 속도보다 이만큼 느리면 보상 `1e-3` |
 | 트랙 이탈 | `all_wheels_on_track == False` | 최종 보상 `1e-3` |
 
-(예선 파일은 `FASTEST_*`, 본선 파일은 `RAPID_*` 로 이름만 다릅니다.)
+(예선 파일은 `RAPID_*`, 본선 파일은 `FASTEST_*` 로 이름만 다릅니다.)
 
 **`final_smile_speedway/rnd2_reward.py`** — 항목별 계단식 점수의 가중 평균
 
@@ -151,18 +146,12 @@ AWS-Deepracer/
 
 ## Analysis
 
-`analysis/` — A to Z Speedway 트랙 분석 (2025-08)
+`analysis/` — 예선·본선 트랙 그림
 
 | 파일 | 내용 |
 |---|---|
-| `raceline_spain.png` | 예선 Spain track 레이싱 라인 (목표 속도 색상). 트랙 경계는 [deepracer-race-data](https://github.com/aws-deepracer-community/deepracer-race-data) 의 `Spain_track.npy` |
-| `raceline_smile_speedway.png` | 본선 Smile Speedway 레이싱 라인 (목표 속도 색상) 과 장애물 3개 위치. 트랙 경계는 같은 저장소의 `2022_summit_speedway_ccw.npy` |
-| `a_to_z_track_waypoints.png` | 트랙 waypoint 분포 |
-| `a_to_z_record_line.png` | 기록 주행 라인 |
-| `raceline.png` | 산출된 최적 레이싱 라인 |
-| `speed.png` | 구간별 목표 속도 |
-| `s_v_action.png` | 액션 스페이스 (조향각 × 속도) |
-| `s_v선도.png` | s-v 선도 |
+| `raceline_forever_raceway.png` | 예선 Forever Raceway 레이싱 라인 (목표 속도 색상). 트랙 경계는 [deepracer-race-data](https://github.com/aws-deepracer-community/deepracer-race-data) 의 `2024_reinvent_champ_ccw.npy` |
+| `smile_speedway_obstacles.png` | 본선 Smile Speedway 와 장애물 3개 위치. 트랙 경계는 같은 저장소의 `reInvent2019_track.npy` |
 
 ## Tools
 
