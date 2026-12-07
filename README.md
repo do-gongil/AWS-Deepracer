@@ -64,7 +64,7 @@ AWS-Deepracer/
 │   ├── rnd2_reward.py             Final round 2 — obstacle avoidance reward
 │   └── dh_reward.py               Simple baseline reward
 ├── tools/
-│   └── visualization.py           Plots the racing_track array
+│   └── visualization.py           Draws the figures in analysis/
 ├── analysis/                      2 qualifier/final track figures
 ├── media/                         2 driving video mp4 files
 ├── LICENSE
@@ -155,7 +155,7 @@ Constants and weights hardcoded in the code. Copied as-is from each file.
 
 ## Tools
 
-`tools/visualization.py` — plots the `racing_track` array embedded in the reward function with matplotlib. Used to visually check the racing line and segment speeds.
+`tools/visualization.py` — draws the two figures in `analysis/` with matplotlib: the `racing_track` array embedded in the qualifier reward function over the track, and the final track with its obstacles. Takes the folder holding the track border `.npy` files as its argument (see the docstring).
 
 ## Not in this repository
 

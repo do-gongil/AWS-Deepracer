@@ -64,7 +64,7 @@ AWS-Deepracer/
 │   ├── rnd2_reward.py             본선 2라운드 — 장애물 회피 보상
 │   └── dh_reward.py               간이 베이스라인 보상
 ├── tools/
-│   └── visualization.py           racing_track 배열 플로팅
+│   └── visualization.py           analysis/ 그림 생성
 ├── analysis/                      예선·본선 트랙 그림 2장
 ├── media/                         주행 영상 mp4 2개
 ├── LICENSE
@@ -155,7 +155,7 @@ AWS-Deepracer/
 
 ## Tools
 
-`tools/visualization.py` — 보상함수에 내장된 `racing_track` 배열을 matplotlib 으로 플로팅. 레이싱 라인과 구간 속도를 눈으로 확인하는 용도입니다.
+`tools/visualization.py` — `analysis/` 의 그림 2장을 matplotlib 으로 그립니다. 예선 보상함수에 내장된 `racing_track` 배열을 트랙 위에 그린 것과, 장애물이 놓인 본선 트랙입니다. 트랙 경계 `.npy` 파일이 든 폴더를 인자로 받습니다 (docstring 참조).
 
 ## Not in this repository
 
